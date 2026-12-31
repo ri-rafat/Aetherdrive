@@ -1,0 +1,149 @@
+/* ── AetherDrive design tokens — Phase 8B high-contrast polish ──
+   Axis 1: Brand accent (ANY hex) drives the deep cohesive shell + accent.
+   Axis 2: Night Mode (data-mode="dark" | "light") drives the floating
+   canvas + text tokens, completely independent of the brand color.
+   The JS Theme store (utils/colorTheme.ts) writes exact values onto :root;
+   the declarations below are the static fallback (Emerald Cloud + Night). */
+
+:root {
+  color-scheme: dark;
+  /* Typography — ONE universal font for the entire application */
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --text-body: 14px;
+  --text-meta: 13px;
+  --text-label: 12px;
+  --text-nav: 15px;
+  --text-heading: 20px;
+  /* Toggle switch track (high contrast in BOTH modes) */
+  --toggle-track: #334155;
+  --toggle-track-border: rgba(255, 255, 255, 0.14);
+  --tint-sky: 56 189 248;
+  --tint-violet: 139 92 246;
+  --tint-amber: 245 158 11;
+  --tint-rose: 244 63 94;
+  --tint-orange: 249 115 22;
+  --tint-emerald: 20 184 166;
+
+  /* Shell dual-tone (default Emerald Cloud hue 174): rich refined brand
+     frame in BOTH modes; inner sidebar adapts (calm matte charcoal / soft
+     brand pastel). */
+  --shell-bg: hsl(174, 56%, 23.5%);
+  --shell-sidebar-bg: hsl(174, 16%, 13.5%);
+  --shell-header-bg: hsl(174, 56%, 23.5%);
+  --shell-text: #F8FAFC;
+  --shell-text-muted: #CBD5E1;
+  --shell-hover: rgba(255, 255, 255, 0.08);
+  --shell-hover-bg: rgba(255, 255, 255, 0.08);
+  --shell-active-bg: hsla(174, 55%, 45%, 0.22);
+  --shell-active-text: #FFFFFF;
+
+  /* High-contrast sidebar text + crisp sidebar search (Phase 8B). */
+  --sidebar-text: #F8FAFC;
+  --sidebar-text-muted: #CBD5E1;
+  --sidebar-icon: #E2E8F0;
+  --sidebar-input-bg: rgba(255, 255, 255, 0.10);
+  --sidebar-input-border: rgba(255, 255, 255, 0.15);
+  --sidebar-input-text: #FFFFFF;
+  --sidebar-input-placeholder: rgba(255, 255, 255, 0.55);
+
+  /* Accent */
+  --accent: hsl(174, 68%, 42%);
+  --accent-primary: hsl(174, 68%, 42%);
+  --accent-primary-rgb: 34 148 138;
+  --accent-fg: #FFFFFF;
+  --accent-soft: hsla(174, 68%, 50%, 0.14);
+  --accent-sky: #38BDF8;
+  --accent-sky-rgb: 56 189 248;
+  --accent-success: #34c759;
+  --accent-success-rgb: 52 199 89;
+  --accent-warning: #f59e0b;
+  --accent-warning-rgb: 245 158 11;
+  --accent-danger: #f43f5e;
+  --accent-danger-rgb: 244 63 94;
+
+  /* Canvas — theme-harmonized dark charcoal (fallback hue 174). */
+  --canvas-bg: hsl(174, 12%, 10%);
+  --canvas-surface: hsl(174, 12%, 15.5%);
+  --canvas-input: hsl(174, 12%, 11.5%);
+  --canvas-border: rgba(255, 255, 255, 0.10);
+  --canvas-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --canvas-seam-shadow: -2px 0 16px rgba(0, 0, 0, 0.28);
+  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --text-primary: #F3F6F8;
+  --text-secondary: #CBD5E1;
+  --text-tertiary: #94A3B8;
+  --text-muted: #94A3B8;
+
+  /* Legacy aliases */
+  --bg-header: var(--shell-header-bg);
+  --bg-frame: var(--shell-bg);
+  --bg-canvas: hsl(174, 12%, 10%);
+  --bg-surface: hsl(174, 12%, 15.5%);
+  --bg-glass: rgba(23, 26, 30, 0.86);
+  --bg-elevated: hsl(174, 12%, 18%);
+  --bg-input: hsl(174, 12%, 11.5%);
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --tabular-nums-bg: rgba(255, 255, 255, 0.06);
+  --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-pop: 0 14px 44px rgba(0, 0, 0, 0.45);
+  --dot-grid: rgba(255, 255, 255, 0.04);
+  --ambient-glow: hsla(174, 60%, 50%, 0.12);
+
+  /* World-map location pill: dark-tinted translucent badge with white text. */
+  --map-pill-bg: rgba(15, 23, 42, 0.9);
+  --map-pill-fg: #FFFFFF;
+  --map-pill-border: rgba(255, 255, 255, 0.15);
+}
+
+/* Light mode fallback tokens (before JS applies inline vars). */
+:root[data-mode="light"] {
+  color-scheme: light;
+  /* Light sidebar: crisp soft brand pastel (luminance > 0.72). */
+  --shell-sidebar-bg: hsl(174, 21%, 91%);
+  --shell-text: #0B1215;
+  --shell-text-muted: #1E293B;
+  --shell-hover: rgba(0, 0, 0, 0.05);
+  --shell-hover-bg: rgba(0, 0, 0, 0.05);
+  --shell-active-bg: hsla(174, 42%, 42%, 0.14);
+  --shell-active-text: hsl(174, 38%, 18%);
+  /* Deep crisp ink sidebar text + pure white search box (Phase 8B). */
+  --sidebar-text: #0B1215;
+  --sidebar-text-muted: #1E293B;
+  --sidebar-icon: #0F172A;
+  --sidebar-input-bg: #FFFFFF;
+  --sidebar-input-border: rgba(148, 163, 184, 0.9);
+  --sidebar-input-text: #0F172A;
+  --sidebar-input-placeholder: #64748B;
+  --toggle-track: #CBD5E1;
+  --toggle-track-border: #94A3B8;
+  /* Theme-harmonized soft tinted canvas + 100% solid pure-white cards. */
+  --canvas-bg: hsl(174, 16%, 93%);
+  --canvas-surface: #FFFFFF;
+  --canvas-input: hsl(174, 14%, 96.5%);
+  --canvas-border: hsl(174, 14%, 84%);
+  --canvas-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --canvas-seam-shadow: -2px 0 12px rgba(0, 0, 0, 0.06);
+  --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-tertiary: #475569;
+  --text-muted: #475569;
+  --bg-canvas: hsl(174, 16%, 93%);
+  --bg-surface: #FFFFFF;
+  --bg-glass: rgba(255, 255, 255, 0.86);
+  --bg-elevated: #FFFFFF;
+  --bg-input: hsl(174, 14%, 96.5%);
+  --border-subtle: hsl(174, 14%, 84%);
+  --border-strong: hsl(174, 14%, 74%);
+  --tabular-nums-bg: rgba(15, 23, 42, 0.05);
+  --highlight-top: inset 0 1px 0 rgba(0, 0, 0, 0.03);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-pop: 0 12px 36px rgba(15, 23, 42, 0.12);
+  --dot-grid: rgba(15, 23, 42, 0.05);
+  /* Light-mode map pill: crisp white badge with slate-900 text. */
+  --map-pill-bg: rgba(255, 255, 255, 0.95);
+  --map-pill-fg: #0F172A;
+  --map-pill-border: #E2E8F0;
+}

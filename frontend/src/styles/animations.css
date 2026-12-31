@@ -1,0 +1,74 @@
+/* ── Phase 9B: 60 FPS GPU-only micro-animations ──
+   Every animation below touches ONLY transform + opacity (compositor-only)
+   — never layout properties (width/height/top/left/margin/padding). */
+
+:root {
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Tactile press feedback for buttons + icon buttons. */
+.ad-press {
+  transition: transform 120ms var(--ease-snappy), background-color 140ms ease,
+    border-color 140ms ease, box-shadow 140ms ease;
+  will-change: transform;
+}
+.ad-press:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Dropdown / menu pop-in (DropdownMenu, AppLauncher, Profile, Notifications,
+   OnlineUsers, CountryPicker). */
+.ad-pop-in {
+  animation: ad-pop-in 150ms var(--ease-snappy) both;
+  transform-origin: top right;
+}
+@keyframes ad-pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Modal scale-in + backdrop opacity fade. */
+.ad-modal-in {
+  animation: ad-modal-in 180ms var(--ease-snappy) both;
+}
+.ad-backdrop-in {
+  animation: ad-backdrop-in 180ms ease-out both;
+}
+@keyframes ad-modal-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes ad-backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Slide-in side drawer (DetailsDrawer + mobile sidebar). */
+.ad-drawer-in {
+  animation: ad-drawer-in 200ms var(--ease-snappy) both;
+}
+@keyframes ad-drawer-in {
+  from { opacity: 0.4; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Smooth view / tab content enter. */
+.ad-fade-in {
+  animation: ad-fade-in 150ms var(--ease-snappy) both;
+}
+@keyframes ad-fade-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-press,
+  .ad-pop-in,
+  .ad-modal-in,
+  .ad-backdrop-in,
+  .ad-drawer-in,
+  .ad-fade-in {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,34 @@
+[Unit]
+Description=AetherDrive — ultra-lightweight self-hosted cloud storage
+Documentation=https://github.com/your-username/aetherdrive
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aetherdrive
+Group=aetherdrive
+EnvironmentFile=/etc/aetherdrive/aetherdrive.env
+ExecStart=/usr/local/bin/aetherdrive-server
+WorkingDirectory=/var/lib/aetherdrive
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+LimitNOFILE=65536
+
+# Hardened sandboxing: no privilege escalation, read-only OS, private tmp.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/var/lib/aetherdrive
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

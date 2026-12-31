@@ -1,0 +1,34 @@
+# AetherDrive v1.0.0 — production Docker Compose quickstart.
+#
+#   docker compose up -d --build
+#   open http://localhost:8080
+#
+# Data (SQLite DB, encrypted blobs, master key) lives in ./data.
+# Back up ./data AND data/.master.key separately — losing the master key
+# makes every encrypted file permanently unrecoverable.
+services:
+  aetherdrive:
+    build:
+      context: .
+      args:
+        # Fresh UTC build stamp baked into the binary (shown in health/About).
+        BUILD_TIME: "2026-12-31T00:00:00Z"
+    image: aetherdrive:1.0.0
+    container_name: aetherdrive
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8080"
+      DATA_DIR: /data
+      DEV_MODE: "false"
+      STORAGE_PROFILE: auto
+      # Optional: supply the 64-char hex master KEK from your secret manager
+      # instead of letting the container generate /data/.master.key (0600).
+      # AETHER_MASTER_KEY: ""
+    volumes:
+      - ./data:/data
+    # Put a reverse proxy (Caddy / Nginx / Traefik) in front for HTTPS on
+    # 443 and forward to 127.0.0.1:8080; do not expose this port directly
+    # to the public internet.

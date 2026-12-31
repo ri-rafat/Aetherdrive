@@ -1,0 +1,8 @@
+# Keep line endings LF everywhere (Linux binaries, shell scripts, CI).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff binary
+*.woff2 binary

@@ -1,0 +1,49 @@
+# ── Phase 13: strict public-repo hygiene ───────────────────────────────────
+# Local dev / test / AI files stay on disk for local verification but must
+# NEVER enter the public GitHub repository.
+testing/
+architecture/
+scripts/wsl-*.sh
+scripts/check-file-size.sh
+scripts/run_ui_audit.sh
+scripts/install-go-wsl.sh
+scripts/restart_loop.sh
+.opencode/
+CLAUDE.md
+AGENTS.md
+PHASE_*.md
+tmp*
+*.log
+
+# Binaries & build output
+bin/
+dist-release/
+backend/aetherdrive-server
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+# Embed dir: built frontend is copied in before `go build` (see release.sh /
+# Docker / CI). Keep only .gitkeep tracked so a fresh `git clone` still has a
+# dist/ directory for //go:embed all:dist; run `npm run build` + copy (or
+# `bash scripts/release.sh`) before building the Go binary.
+backend/web/dist/*
+!backend/web/dist/.gitkeep
+
+# Runtime data, secrets & databases (never commit)
+data/
+backup/snapshots/*
+!backup/snapshots/.gitkeep
+*.db
+*.db-wal
+*.db-shm
+*.key
+.env
+.env.*
+!.env.example
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

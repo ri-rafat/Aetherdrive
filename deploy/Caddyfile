@@ -1,0 +1,38 @@
+# AetherDrive — production HTTPS reverse proxy (Caddy v2)
+#
+# Quick start (under 2 minutes):
+#   1. Point cloud.example.com (A + AAAA) at this server.
+#   2. Replace cloud.example.com below with your real domain.
+#   3. Copy to /etc/caddy/Caddyfile and run: sudo systemctl reload caddy
+#      (Caddy obtains and renews Let's Encrypt certificates automatically).
+#   4. Set TRUST_PROXY=true in /etc/aetherdrive/aetherdrive.env so AetherDrive
+#      trusts X-Forwarded-For / X-Forwarded-Proto from Caddy, then restart:
+#        sudo systemctl restart aetherdrive
+#
+# Notes:
+#   - flush_interval -1 disables response buffering for HTTP 206 Range
+#     streaming, multi-GB uploads/downloads, ZIP export, and WebDAV.
+#   - Uploads, downloads, media streams, and WebDAV are excluded from
+#     `encode` so already-compressed/binary streams are never re-encoded.
+
+cloud.example.com {
+	# Automatic Let's Encrypt HTTPS (ACME HTTP-01 / TLS-ALPN-01).
+
+	# Zero-buffering streaming proxy to AetherDrive on 127.0.0.1:8080.
+	reverse_proxy 127.0.0.1:8080 {
+		flush_interval -1
+		header_up X-Real-IP {remote_host}
+	}
+
+	# Compress text/JSON/JS/CSS only; never touch already-compressed streams.
+	@compressible {
+		not path /api/v1/uploads/* /api/v1/files/*/download /api/v1/files/bulk/download /api/v1/files/download-zip /api/v1/media/* /webdav/*
+		not header Content-Type application/zip
+		not header Content-Type application/gzip
+		not header Content-Type application/octet-stream
+	}
+	encode @compressible zstd gzip
+
+	# WebDAV methods (PROPFIND, MKCOL, MOVE, COPY, LOCK, UNLOCK) and
+	# Range/part uploads pass through Caddy unchanged.
+}

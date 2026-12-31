@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache-dependency-path: backend/go.sum
+
+      - name: Resolve tag
+        id: tag
+        run: echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Frontend build
+        working-directory: frontend
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npm run build
+
+      - name: Embed frontend dist
+        run: |
+          rm -rf backend/web/dist
+          cp -r frontend/dist backend/web/dist
+
+      - name: Cross-compile release binaries
+        working-directory: backend
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          mkdir -p ../dist-release
+          BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          LDFLAGS="-s -w -X aetherdrive/web.BuildTime=${BUILD_TIME}"
+          for ARCH in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" go build -trimpath \
+              -ldflags "$LDFLAGS" \
+              -o "../dist-release/aetherdrive-${TAG}-linux-${ARCH}" ./cmd/server
+          done
+
+      - name: Generate SHA256SUMS.txt
+        working-directory: dist-release
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: sha256sum "aetherdrive-${TAG}-linux-amd64" "aetherdrive-${TAG}-linux-arm64" > SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: AetherDrive ${{ steps.tag.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            dist-release/aetherdrive-${{ steps.tag.outputs.tag }}-linux-amd64
+            dist-release/aetherdrive-${{ steps.tag.outputs.tag }}-linux-arm64
+            dist-release/SHA256SUMS.txt
