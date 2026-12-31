@@ -3,9 +3,9 @@
 # Supports Debian, Ubuntu, Fedora, Rocky/RHEL, and Arch Linux on x86_64/arm64.
 #
 #   Fresh install (GitHub Releases):
-#     curl -fsSL https://raw.githubusercontent.com/ri-rafat/aetherdrive/main/deploy/install.sh | sudo bash
+#     curl -fsSL https://raw.githubusercontent.com/ri-rafat/Aetherdrive/main/deploy/install.sh | sudo bash
 #   In-place update (preserves data, .master.key, and env file):
-#     curl -fsSL https://raw.githubusercontent.com/ri-rafat/aetherdrive/main/deploy/install.sh | sudo bash -s -- --update
+#     curl -fsSL https://raw.githubusercontent.com/ri-rafat/Aetherdrive/main/deploy/install.sh | sudo bash -s -- --update
 #   Specific version:
 #     sudo bash deploy/install.sh --version v1.1.0 [--update]
 #   Local prebuilt binary (offline / LAN server):
@@ -23,8 +23,8 @@
 #   DB snapshots alone are not enough to restore encrypted files.
 set -euo pipefail
 
-REPO="ri-rafat/aetherdrive"
-AETHERDRIVE_REPO="${AETHERDRIVE_REPO:-ri-rafat/aetherdrive}"
+REPO="ri-rafat/Aetherdrive"
+AETHERDRIVE_REPO="${AETHERDRIVE_REPO:-ri-rafat/Aetherdrive}"
 BIN_PATH="/usr/local/bin/aetherdrive-server"
 SERVICE_USER="aetherdrive"
 DATA_ROOT="/var/lib/aetherdrive"
@@ -151,8 +151,8 @@ resolve_tag() {
   fi
   local json tag
   json="$(curl -fsSL -H 'User-Agent: AetherDrive-Installer' \
-    "https://api.github.com/repos/ri-rafat/aetherdrive/releases/latest")" \
-    || die "failed to query latest release from https://api.github.com/repos/ri-rafat/aetherdrive/releases/latest"
+    "https://api.github.com/repos/ri-rafat/Aetherdrive/releases/latest")" \
+    || die "failed to query latest release from https://api.github.com/repos/ri-rafat/Aetherdrive/releases/latest"
   tag="$(printf '%s' "$json" | grep '"tag_name"' | head -n 1 | sed -E 's/.*"tag_name"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/' || true)"
   [ -n "$tag" ] || die "could not determine latest release tag"
   printf '%s' "$tag"
@@ -340,5 +340,5 @@ echo "  LAN URL   : http://${SERVER_IP}:${PORT}"
 echo
 echo "  First-run setup: open the LAN URL in a browser and create the admin account."
 echo "  Data dir: ${DATA_DIR}    Service: systemctl status aetherdrive"
-echo "  Update: curl -fsSL https://raw.githubusercontent.com/ri-rafat/aetherdrive/main/deploy/install.sh | sudo bash -s -- --update"
+echo "  Update: curl -fsSL https://raw.githubusercontent.com/ri-rafat/Aetherdrive/main/deploy/install.sh | sudo bash -s -- --update"
 echo "  Uninstall: sudo bash install.sh --uninstall [--purge]"

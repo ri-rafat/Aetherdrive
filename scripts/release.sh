@@ -13,7 +13,7 @@ else
   cd "$(dirname "$0")/.."
 fi
 
-VERSION="1.1.0"
+VERSION="1.1.1"
 OUT_DIR="dist-release"
 BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 LDFLAGS="-s -w -X aetherdrive/web.BuildTime=${BUILD_TIME}"

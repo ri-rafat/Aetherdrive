@@ -113,7 +113,7 @@ untouched, then the service restarts and health is verified:
 curl -fsSL https://raw.githubusercontent.com/ri-rafat/Aetherdrive/main/deploy/install.sh | sudo bash -s -- --update
 ```
 
-Pin a specific version with `--version vX.Y.Z` (e.g. `sudo bash deploy/install.sh --update --version v1.1.0`).
+Pin a specific version with `--version vX.Y.Z` (e.g. `sudo bash deploy/install.sh --update --version v1.1.1`).
 AetherDrive also checks for new releases in the background (first check 60s
 after boot, then every 12h; `UPDATE_CHECK_DISABLED=true` opts out,
 `UPDATE_CHECK_URL` overrides the endpoint) and alerts admins in-app — see

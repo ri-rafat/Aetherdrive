@@ -34,6 +34,26 @@ On Linux you can also use the bundled helpers:
 bash scripts/release.sh          # frontend + embed + linux/amd64 & linux/arm64 binaries + SHA256SUMS.txt
 ```
 
+## Release & QA Workflow (local-first — never auto-push)
+
+1. **Local build & automated tests** — `go vet` + `go test -race ./...`,
+   `tsc --noEmit` + `npm run build`, file-size check, and the full regular
+   suite (`bash scripts/wsl-test-regular.sh`) must all pass locally.
+2. **Visual QA on the local server** — deploy only to the local WSL server
+   (`http://172.16.10.2:8080`) and inspect the change in the browser.
+3. **Explicit maintainer sign-off** — no `git push`, no `git tag`, and no
+   GitHub write-API calls until the maintainer has personally inspected the
+   local build and approved the release.
+4. **Version bump & tag push** — only after sign-off: bump `vX.Y.Z`, then
+   push the commit and tag.
+5. **Automated stable release** — GitHub Actions publishes the stable
+   release from the pushed tag.
+
+Commit attribution: set your email **repo-locally** (never `--global`) to
+the address linked to your GitHub account, e.g.
+`git config --local user.email "<your-github-email>"`, so commits attribute
+cleanly to the right GitHub user.
+
 ## Pull-request standards
 
 - Keep every source file **≤ 300 lines** (`FILES_OVER_300: NONE`).

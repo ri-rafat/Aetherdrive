@@ -23,7 +23,7 @@ fix through a tagged release. Fixes are published in GitHub Releases with
 updated `SHA256SUMS.txt` checksums; update with the one-command updater:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ri-rafat/aetherdrive/main/deploy/install.sh | sudo bash -s -- --update
+curl -fsSL https://raw.githubusercontent.com/ri-rafat/Aetherdrive/main/deploy/install.sh | sudo bash -s -- --update
 ```
 
 ## Operator hardening reminders

@@ -15,8 +15,8 @@ import (
 	"aetherdrive/web"
 )
 
-// Version is the AetherDrive runtime release stamped for v1.1.0 (Phase 11C).
-const Version = "1.1.0"
+// Version is the AetherDrive runtime release stamped for v1.1.1.
+const Version = "1.1.1"
 
 var startedAt = time.Now()
 

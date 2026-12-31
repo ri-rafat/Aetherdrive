@@ -22,25 +22,27 @@ import (
 const (
 	updateCheckTTL     = 12 * time.Hour
 	updateForceMinGap  = 30 * time.Second
-	defaultUpdateURL   = "https://api.github.com/repos/ri-rafat/aetherdrive/releases/latest"
-	updateCommandLinux = "curl -fsSL https://raw.githubusercontent.com/ri-rafat/aetherdrive/main/deploy/install.sh | sudo bash -s -- --update"
+	defaultUpdateURL   = "https://api.github.com/repos/ri-rafat/Aetherdrive/releases/latest"
+	updateCommandLinux = "curl -fsSL https://raw.githubusercontent.com/ri-rafat/Aetherdrive/main/deploy/install.sh | sudo bash -s -- --update"
 	updateCmdDocker    = "docker compose pull && docker compose up -d"
-	releasesURL        = "https://github.com/ri-rafat/aetherdrive/releases"
+	releasesURL        = "https://github.com/ri-rafat/Aetherdrive/releases"
 )
 
 // UpdateStatus is the cached update-check payload (GET /system/update-status).
 type UpdateStatus struct {
-	CurrentVersion      string `json:"current_version"`
-	LatestVersion       string `json:"latest_version"`
-	UpdateAvailable     bool   `json:"update_available"`
-	ReleaseURL          string `json:"release_url"`
-	ReleaseNotes        string `json:"release_notes"`
-	PublishedAt         string `json:"published_at"`
-	CheckedAt           string `json:"checked_at"`
-	CheckError          string `json:"check_error"`
-	Disabled            bool   `json:"disabled"`
-	UpdateCommandLinux  string `json:"update_command_linux"`
-	UpdateCommandDocker string `json:"update_command_docker"`
+	CurrentVersion      string   `json:"current_version"`
+	LatestVersion       string   `json:"latest_version"`
+	UpdateAvailable     bool     `json:"update_available"`
+	ReleaseURL          string   `json:"release_url"`
+	ReleaseNotes        string   `json:"release_notes"`
+	ReleaseSummary      string   `json:"release_summary"`
+	ReleaseHighlights   []string `json:"release_highlights"`
+	PublishedAt         string   `json:"published_at"`
+	CheckedAt           string   `json:"checked_at"`
+	CheckError          string   `json:"check_error"`
+	Disabled            bool     `json:"disabled"`
+	UpdateCommandLinux  string   `json:"update_command_linux"`
+	UpdateCommandDocker string   `json:"update_command_docker"`
 }
 
 type githubRelease struct {
@@ -64,6 +66,7 @@ func defaultUpdateStatus() UpdateStatus {
 	return UpdateStatus{
 		CurrentVersion: health.Version, LatestVersion: health.Version,
 		ReleaseURL: releasesURL, Disabled: updateCheckDisabled(),
+		ReleaseHighlights:  []string{},
 		UpdateCommandLinux: updateCommandLinux, UpdateCommandDocker: updateCmdDocker,
 	}
 }
@@ -102,6 +105,67 @@ func truncateRunes(s string, max int) string {
 		return string(r[:max])
 	}
 	return s
+}
+
+// truncateAtWord cuts s to <=max runes at a word boundary. A trailing
+// token is always kept whole or dropped whole — never a partial word/URL.
+// When truncation happens the result ends with "…" and any dangling
+// punctuation (" ,;:-") is trimmed first, so a summary never ends with
+// an awkward trailing comma. The ellipsis counts toward the rune budget.
+func truncateAtWord(s string, max int) string {
+	r := []rune(s)
+	if len(r) <= max {
+		return s
+	}
+	if max < 2 {
+		return ""
+	}
+	cut := string(r[:max-1])
+	if r[max-1] != ' ' && !strings.HasSuffix(cut, " ") {
+		i := strings.LastIndex(cut, " ")
+		if i < 0 {
+			return ""
+		}
+		cut = cut[:i]
+	}
+	cut = strings.TrimRight(strings.TrimSpace(cut), " ,;:-")
+	if cut == "" {
+		return ""
+	}
+	return cut + "…"
+}
+
+// cleanReleaseHighlights extracts a <=180-rune one-sentence summary plus
+// up to 5 highlights (each <=140 runes) from raw release Markdown. Fenced
+// code blocks and Markdown syntax are stripped (see updater_highlights.go);
+// the UI shows dedicated copyable update commands instead of shell dumps.
+func cleanReleaseHighlights(body string) (string, []string) {
+	var bullets, prose []string
+	for _, l := range cleanReleaseLines(body) {
+		switch {
+		case l.bullet:
+			bullets = append(bullets, l.text)
+		case !l.header:
+			prose = append(prose, l.text)
+		}
+	}
+	summary := ""
+	if len(prose) > 0 {
+		summary = truncateAtWord(firstSentence(prose[0]), 180)
+	} else if len(bullets) > 0 {
+		summary = truncateAtWord(bullets[0], 180)
+	}
+	candidates := bullets
+	if len(candidates) == 0 {
+		candidates = prose
+	}
+	highlights := []string{}
+	for _, c := range candidates {
+		if h := truncateAtWord(firstSentence(c), 140); h != "" && h != summary && len(highlights) < 5 {
+			highlights = append(highlights, h)
+		}
+	}
+	return summary, highlights
 }
 
 // GetUpdateStatus returns the cached status (never fetches).
@@ -183,7 +247,8 @@ func (s *Service) fetchUpdateStatus(ctx context.Context) UpdateStatus {
 	}
 	st.LatestVersion = rel.TagName
 	st.UpdateAvailable = compareSemver(st.CurrentVersion, rel.TagName) < 0
-	st.ReleaseNotes = truncateRunes(strings.TrimSpace(rel.Body), 500)
+	st.ReleaseNotes = cleanReleaseNotes(rel.Body)
+	st.ReleaseSummary, st.ReleaseHighlights = cleanReleaseHighlights(rel.Body)
 	st.PublishedAt = rel.PublishedAt
 	st.ReleaseURL = rel.HTMLURL
 	if st.ReleaseURL == "" {

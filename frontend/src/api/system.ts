@@ -7,6 +7,8 @@ export interface UpdateStatusPayload {
   update_available: boolean;
   release_url: string;
   release_notes: string;
+  release_summary: string;
+  release_highlights: string[];
   published_at: string;
   checked_at: string;
   check_error: string;
